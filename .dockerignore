@@ -1,0 +1,6 @@
+.venv
+reports
+grafana
+prometheus
+alertmanager
+*.pdf

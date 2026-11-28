@@ -1,0 +1,51 @@
+# пороги экспортер берёт из artifacts/thresholds.json; for: 20s при DAY_SECONDS=15 значит «два дня подряд»
+groups:
+  - name: credit-model
+    rules:
+      - alert: CreditModelF1Low
+        expr: credit_model_f1 < on() credit_alert_threshold{name="f1_low"}
+        for: 20s
+        labels:
+          severity: critical
+        annotations:
+          summary: 'F1 по классу bad {{ $value | printf "%.3f" }} ниже порога'
+
+      - alert: CreditModelF1EstimatedLow
+        expr: credit_model_f1_estimated < on() credit_alert_threshold{name="f1_est_low"}
+        for: 20s
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Оценка F1 без меток {{ $value | printf "%.3f" }} ниже порога'
+
+      - alert: CreditModelRocAucLow
+        expr: credit_model_roc_auc < on() credit_alert_threshold{name="roc_auc_low"}
+        for: 20s
+        labels:
+          severity: critical
+        annotations:
+          summary: 'ROC AUC {{ $value | printf "%.3f" }} ниже порога'
+
+      - alert: CreditFeatureDrift
+        expr: credit_feature_drift_min_p_value < on() credit_alert_threshold{name="min_p_low"}
+        for: 20s
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Минимальный p-value дрифта по признакам {{ $value | printf "%.1e" }}'
+
+      - alert: CreditPredictionDrift
+        expr: credit_prediction_drift_p_value < on() credit_alert_threshold{name="proba_p_low"}
+        for: 20s
+        labels:
+          severity: warning
+        annotations:
+          summary: 'p-value дрифта предсказаний {{ $value | printf "%.3f" }}'
+
+      - alert: CreditApprovalGap
+        expr: credit_approval_gap_5d > on() credit_alert_threshold{name="approval_gap_5d_high"}
+        for: 20s
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Разрыв одобрений м−ж за 5 дней {{ $value | printf "%.3f" }}'
